@@ -33,6 +33,7 @@ import static org.hamcrest.Matchers.greaterThanOrEqualTo;
 import static org.hamcrest.Matchers.is;
 import static org.hamcrest.Matchers.lessThan;
 import static org.mockito.Mockito.mock;
+import static org.terracotta.entity.ConcurrencyStrategy.MANAGEMENT_KEY;
 import static org.terracotta.entity.ConcurrencyStrategy.UNIVERSAL_KEY;
 
 /**
@@ -52,6 +53,12 @@ public class DefaultConcurrencyStrategyTest {
     for (int i = -1024; i < 1024; i++) {
       assertThat(strategy.concurrencyKey(new ConcurrentTestEntityMessage(i)), withinRange(DEFAULT_KEY, concurrency));
     }
+  }
+
+  @Test
+  public void testConcurrencyKeyForServerStoreClearOperation() {
+    ConcurrencyStrategy<EhcacheEntityMessage> strategy = ConcurrencyStrategies.clusterTierConcurrency(DEFAULT_MAPPER);
+    assertThat(strategy.concurrencyKey(new ServerStoreOpMessage.ClearMessage()), is(MANAGEMENT_KEY));
   }
 
   @Test

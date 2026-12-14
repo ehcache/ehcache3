@@ -72,7 +72,7 @@ public final class ConcurrencyStrategies {
       } else if (entityMessage instanceof ConcurrentEntityMessage) {
         ConcurrentEntityMessage concurrentEntityMessage = (ConcurrentEntityMessage) entityMessage;
         return DATA_CONCURRENCY_KEY_OFFSET + mapper.getSegmentForKey(concurrentEntityMessage.concurrencyKey());
-      } else if (entityMessage instanceof EhcacheMessageTrackerCatchup) {
+      } else if (entityMessage instanceof EhcacheMessageTrackerCatchup || entityMessage instanceof ServerStoreOpMessage.ClearMessage) {
         return MANAGEMENT_KEY;
       } else {
         return DEFAULT_KEY;
