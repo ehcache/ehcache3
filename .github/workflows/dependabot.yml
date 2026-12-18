@@ -1,0 +1,43 @@
+version: 2
+updates:
+  # master
+  - package-ecosystem: "github-actions"
+    target-branch: "master"
+    directory: "/"
+    open-pull-requests-limit: 20
+    schedule:
+      interval: "daily"
+  - package-ecosystem: "gradle"
+    target-branch: "master"
+    directory: "/"
+    open-pull-requests-limit: 20
+    schedule:
+      interval: "daily"
+
+  # release/3.11
+  - package-ecosystem: "github-actions"
+    target-branch: "release/3.11"
+    directory: "/"
+    open-pull-requests-limit: 20
+    schedule:
+      interval: "daily"
+  - package-ecosystem: "gradle"
+    target-branch: "release/3.11"
+    directory: "/"
+    open-pull-requests-limit: 20
+    schedule:
+      interval: "daily"
+
+  # release/3.10
+  - package-ecosystem: "github-actions"
+    target-branch: "release/3.10"
+    directory: "/"
+    open-pull-requests-limit: 20
+    schedule:
+      interval: "daily"
+  - package-ecosystem: "gradle"
+    target-branch: "release/3.10"
+    directory: "/"
+    open-pull-requests-limit: 20
+    schedule:
+      interval: "daily"
