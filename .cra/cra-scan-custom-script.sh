@@ -12,7 +12,17 @@ export BUILD_ARM_TOKEN=$(get_env jfrog_func_is_token)
 export BUILD_ARM_PASSWORD=$(get_env jfrog_func_is_token)
 export BUILD_ARM_USERNAME=Ibm-webmethods-integration-server@ibm.com
 
-source "$(dirname "${BASH_SOURCE[0]}")/install-jdk.sh"
+
+which java 
+java -version
+cat /etc/*elease*
+id
+
+# Install JDK 17
+dnf install -y java-17-openjdk-devel
+export JAVA_HOME=/usr/lib/jvm/java-17
+$JAVA_HOME/bin/java -version
+
 
 # debug: dump all scripts
 find /opt/commons/compliance-checks | while read filename ; do
