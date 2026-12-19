@@ -30,6 +30,7 @@ import org.ehcache.xml.exceptions.XmlConfigurationException;
 import org.w3c.dom.Document;
 
 import java.lang.reflect.Array;
+import java.net.MalformedURLException;
 import java.net.URL;
 import java.util.Collection;
 import java.util.Collections;
@@ -115,17 +116,30 @@ public class XmlConfiguration implements Configuration {
 
     try {
       ConfigurationParser parser = new ConfigurationParser();
-      this.document = parser.uriToDocument(source.toURI());
+      URL configUrl = normalizeClasspathUrl(url);
+      this.document = parser.uriToDocument(configUrl.toURI());
       ConfigurationParser.XmlConfigurationWrapper configWrapper = parser.documentToConfig(document, classLoader, cacheClassLoaders);
       this.configuration = configWrapper.getConfiguration();
       this.templates = configWrapper.getTemplates();
 
-      this.renderedDocument = ConfigurationParser.urlToText(url, document.getInputEncoding());
+      this.renderedDocument = ConfigurationParser.urlToText(configUrl, document.getInputEncoding());
     } catch (XmlConfigurationException e) {
       throw e;
     } catch (Exception e) {
       throw new XmlConfigurationException("Error parsing XML configuration at " + url, e);
     }
+  }
+
+  private static URL normalizeClasspathUrl(URL url) {
+    if ("classpath".equalsIgnoreCase(url.getProtocol()) && url.getHost() != null && !url.getHost().isEmpty()) {
+      String path = "/" + url.getHost() + (url.getPath() == null ? "" : url.getPath());
+      try {
+        return new URL(url.getProtocol(), "", -1, path);
+      } catch (MalformedURLException e) {
+        return url;
+      }
+    }
+    return url;
   }
 
   /**
