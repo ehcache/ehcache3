@@ -149,6 +149,49 @@ public class DefaultCacheStatisticsTest {
     assertStat("Cache:HitCount").isEqualTo(1L);
   }
 
+
+  @Test
+  public void clearRepeatedlyDoesNotDuplicateHitAndMissCompensation() {
+    cache.put(1L, "a");
+    cache.get(1L);
+    cache.get(2L);
+    assertThat(cacheStatistics.getCacheHits()).isEqualTo(1L);
+    assertThat(cacheStatistics.getCacheMisses()).isEqualTo(1L);
+    assertThat(cacheStatistics.getCacheGets()).isEqualTo(2L);
+
+    cacheStatistics.clear();
+    assertThat(cacheStatistics.getCacheHits()).isEqualTo(0L);
+    assertThat(cacheStatistics.getCacheMisses()).isEqualTo(0L);
+    assertThat(cacheStatistics.getCacheGets()).isEqualTo(0L);
+
+    cache.get(1L);
+    cache.get(2L);
+    cache.get(3L);
+    assertThat(cacheStatistics.getCacheHits()).isEqualTo(1L);
+    assertThat(cacheStatistics.getCacheMisses()).isEqualTo(2L);
+    assertThat(cacheStatistics.getCacheGets()).isEqualTo(3L);
+
+    cacheStatistics.clear();
+    assertThat(cacheStatistics.getCacheHits()).isEqualTo(0L);
+    assertThat(cacheStatistics.getCacheMisses()).isEqualTo(0L);
+    assertThat(cacheStatistics.getCacheGets()).isEqualTo(0L);
+
+    // Regression for #3302: after the second clear, new hits/misses were
+    // swallowed because the compensating counters had been duplicated.
+    cache.get(1L);
+    cache.get(2L);
+    assertThat(cacheStatistics.getCacheHits()).isEqualTo(1L);
+    assertThat(cacheStatistics.getCacheMisses()).isEqualTo(1L);
+    assertThat(cacheStatistics.getCacheGets()).isEqualTo(2L);
+
+    cacheStatistics.clear();
+    cache.get(1L);
+    cache.get(1L);
+    assertThat(cacheStatistics.getCacheHits()).isEqualTo(2L);
+    assertThat(cacheStatistics.getCacheMisses()).isEqualTo(0L);
+    assertThat(cacheStatistics.getCacheGets()).isEqualTo(2L);
+  }
+
   @Test
   public void getCacheHitPercentage() throws Exception {
     cache.put(1L, "a");
